@@ -1,0 +1,418 @@
+<UserControl x:Class="quiz_sys.Views.ExamSetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="900">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CopyEditorTemplate">
+            <StackPanel Margin="14">
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="品牌名稱" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding BrandName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}"
+                                 MaxLength="60" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="標誌文字（1-2 字）" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding LogoMark, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}"
+                                 MaxLength="4" />
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,10,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="眉標（可留空）" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Eyebrow, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}"
+                                 MaxLength="80" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="主標題" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}"
+                                 MaxLength="100" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Margin="0,10,0,4">
+                    <TextBlock Text="副標題" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding Subtitle, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"
+                             MaxLength="200" />
+                </StackPanel>
+                <StackPanel Margin="0,10,0,4">
+                    <TextBlock Text="公告標題" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding NoticeTitle, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"
+                             MaxLength="40"
+                             Width="260"
+                             HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Margin="0,10,0,4">
+                    <TextBlock Text="公告內容（可留空，不顯示公告）" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding Notice, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MultilineInput}"
+                             MaxLength="2000"
+                             Height="86"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" />
+                </StackPanel>
+                <StackPanel Margin="0,10,0,4">
+                    <TextBlock Text="頁尾文字" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding Footer, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputBox}"
+                             MaxLength="200" />
+                    <TextBlock Text="可使用 {brand} 帶入品牌名稱、{host} 帶入主機名稱（預設不顯示主機）；留空則顯示品牌名稱。"
+                               Style="{StaticResource MutedText}"
+                               Margin="0,5,0,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="考前設定" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="在啟動服務前設定入口品牌、配色、語言、上傳方式與檔名規則；啟動後將鎖定至停止服務為止。"
+                               Style="{StaticResource MutedText}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Content="還原"
+                            Style="{StaticResource GhostButton}"
+                            Command="{Binding ResetCommand}" />
+                    <Button Content="預覽首頁"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="8,0,0,0"
+                            Command="{Binding PreviewCommand}" />
+                    <Button Content="儲存考前設定"
+                            Style="{StaticResource PrimaryButton}"
+                            Margin="8,0,0,0"
+                            IsEnabled="{Binding IsEditable}"
+                            Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <Border Background="{StaticResource NoticeBrush}"
+                    BorderBrush="#FDE68A"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="15,12"
+                    Margin="0,0,0,16"
+                    Visibility="{Binding HasLockMessage, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding LockMessage}"
+                           Foreground="{StaticResource NoticeTextBrush}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel IsEnabled="{Binding IsEditable}">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="品牌與主題" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="選擇主題預設，或輸入自訂主色；系統會自動調整按鈕文字與連結的對比度。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,14"
+                                   TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="主題預設" Style="{StaticResource FieldLabel}" />
+                                <ComboBox ItemsSource="{Binding ThemeOptions}"
+                                          DisplayMemberPath="Label"
+                                          SelectedValuePath="Value"
+                                          SelectedValue="{Binding ThemePreset, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Margin="0,0,0,12" />
+                                <TextBlock Text="自訂主色（選填，#RRGGBB）" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Text="{Binding PrimaryColor, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource InputBox}"
+                                             MaxLength="7"
+                                             Width="130" />
+                                    <Button Content="選擇顏色…"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0"
+                                            ToolTip="開啟 Windows 系統選色對話方塊"
+                                            Command="{Binding PickPrimaryColorCommand}" />
+                                </StackPanel>
+                                <TextBlock Text="例如 #0f766e；留空時使用主題預設主色，也可按「選擇顏色…」使用系統選色器。"
+                                           Style="{StaticResource MutedText}"
+                                           Margin="0,5,0,0" />
+                                <TextBlock Text="{Binding ThemeError}"
+                                           Foreground="{StaticResource DangerBrush}"
+                                           FontSize="12"
+                                           Margin="0,8,0,0"
+                                           TextWrapping="Wrap"
+                                           Visibility="{Binding HasThemeError, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+
+                            <Border Grid.Column="2"
+                                    Background="{Binding BackgroundPreviewBrush}"
+                                    BorderBrush="{StaticResource LineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="18">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="34"
+                                                Height="34"
+                                                CornerRadius="10"
+                                                Background="{Binding PrimaryPreviewBrush}">
+                                            <TextBlock Text="{Binding ZhCopy.LogoMark}"
+                                                       Foreground="{Binding SurfacePreviewBrush}"
+                                                       FontWeight="Bold"
+                                                       FontSize="15"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="{Binding ZhCopy.BrandName}"
+                                                   Foreground="{Binding TextPreviewBrush}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center"
+                                                   Margin="10,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ZhCopy.Title}"
+                                               Foreground="{Binding TextPreviewBrush}"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               Margin="0,12,0,2"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding ZhCopy.Subtitle}"
+                                               Foreground="{Binding TextPreviewBrush}"
+                                               Opacity="0.72"
+                                               FontSize="12.5"
+                                               TextWrapping="Wrap" />
+                                    <Border Background="{Binding PrimaryPreviewBrush}"
+                                            CornerRadius="8"
+                                            Padding="12,7"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,12,0,0">
+                                        <TextBlock Text="主要按鈕"
+                                                   Foreground="{Binding SurfacePreviewBrush}"
+                                                   FontWeight="Bold"
+                                                   FontSize="12.5" />
+                                    </Border>
+                                    <Border Background="{Binding PrimarySoftPreviewBrush}"
+                                            CornerRadius="8"
+                                            Padding="10,7"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,8,0,0">
+                                        <TextBlock Text="淺色提示區塊"
+                                                   Foreground="{Binding TextPreviewBrush}"
+                                                   FontSize="12" />
+                                    </Border>
+                                    <TextBlock Text="{Binding ThemeSummary}"
+                                               Foreground="{Binding TextPreviewBrush}"
+                                               Opacity="0.7"
+                                               FontSize="11.5"
+                                               Margin="0,12,0,0"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="預設語言與文案" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="訪客可在網頁右上角切換中文／English。各語言文案留空時，會先沿用預設語言的文案，再使用系統預設字樣。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="網站預設語言" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding LanguageOptions}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding DefaultLanguage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Width="230" />
+                        </StackPanel>
+                        <TabControl>
+                            <TabItem Header="中文版文案">
+                                <ContentControl Content="{Binding ZhCopy}" ContentTemplate="{StaticResource CopyEditorTemplate}" />
+                            </TabItem>
+                            <TabItem Header="English 文案">
+                                <ContentControl Content="{Binding EnCopy}" ContentTemplate="{StaticResource CopyEditorTemplate}" />
+                            </TabItem>
+                        </TabControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="上傳方式與學生欄位" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="五個欄位各自可啟用與設為必填；欄位資料會和檔案分開儲存，考後才能依名單自動分派。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+
+                        <CheckBox Content="啟動服務時開放上傳（未勾選則首頁不顯示上傳入口，直到下次啟動前修改）"
+                                  IsChecked="{Binding UploadOpenOnStart}"
+                                  Margin="0,0,0,8"
+                                  FontSize="13" />
+                        <CheckBox Content="允許一次上傳多個檔案（預設關閉，一次只能上傳一個檔案）"
+                                  IsChecked="{Binding AllowMultipleFiles}"
+                                  Margin="0,0,0,4"
+                                  FontSize="13" />
+                        <TextBlock Text="{Binding MultiFileHint}"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="24,0,0,8"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="24,0,0,14">
+                            <TextBlock Text="{Binding MultiFileLimitText}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12.5" />
+                            <TextBox Text="{Binding MaxFilesText, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputBox}"
+                                     Width="64"
+                                     MaxLength="2"
+                                     IsEnabled="{Binding AllowMultipleFiles}" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="學生欄位" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Column="1" Text="啟用" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Column="2" Text="必填" Style="{StaticResource FieldLabel}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Fields}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="13" />
+                                        <CheckBox Grid.Column="1"
+                                                  IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                  VerticalAlignment="Center" />
+                                        <CheckBox Grid.Column="2"
+                                                  IsChecked="{Binding Required, Mode=TwoWay}"
+                                                  IsEnabled="{Binding CanRequire}"
+                                                  VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding Key}"
+                                                   Style="{StaticResource MutedText}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="提示：未啟用任何欄位時仍可收匿名檔案，但考後無法自動比對名單與分派批改。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="檔名規則" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="驗證學生上傳檔案的原始檔名（不含副檔名），方便統一命名與後續分類。僅支援欄位代碼與 * 萬用字元，不執行正規表達式。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+                        <CheckBox Content="上傳時驗證檔名（預設關閉）"
+                                  IsChecked="{Binding FileNameRuleEnabled}"
+                                  Margin="0,0,0,10"
+                                  FontSize="13" />
+                        <TextBlock Text="命名格式" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding FileNameTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputBox}"
+                                 MaxLength="80"
+                                 IsEnabled="{Binding FileNameRuleEnabled}" />
+                        <StackPanel IsEnabled="{Binding FileNameRuleEnabled}" Margin="0,10,0,0">
+                            <TextBlock Text="快速加入已啟用且必填的欄位（點擊後附加到格式後方）："
+                                       Style="{StaticResource MutedText}"
+                                       Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding RuleTokens}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding Label}"
+                                                Style="{StaticResource SmallButton}"
+                                                Margin="0,0,6,6"
+                                                Command="{Binding DataContext.InsertTokenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="例如：班級 ＋ 姓名 會組出 {className}_{name}；在結尾加 * 可容許後面再接其他文字，比對時不分大小寫與全半形。"
+                                       Style="{StaticResource MutedText}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,8" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding RulePreviewText}"
+                                   Foreground="{Binding RulePreviewBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="15,12"
+                    Margin="0,0,0,14"
+                    Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12.5">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="False">
+                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+
+            <TextBlock Text="提示：考前設定需按「儲存考前設定」才會寫入；啟動服務後會鎖定，停止服務才能再次修改。考試進行中可從儀表板暫停或恢復上傳，不需停止服務。"
+                       Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

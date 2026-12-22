@@ -1,0 +1,15 @@
+bin/
+obj/
+publish/
+testdata/
+.vs/
+*.user
+*.suo
+*.log
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/screenshots/
+.DS_Store
+TestResults/
+*.trx

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="{{HTML_LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/theme.css?v={{THEME_VERSION}}">
+  <link rel="stylesheet" href="/assets/site.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand brand-link" href="{{BRAND_HOME_URL}}" aria-label="{{BRAND_HOME_ARIA}}">
+        <span class="brand-mark" aria-hidden="true">{{LOGO_MARK}}</span>
+        <span class="brand-name">{{BRAND_NAME}}</span>
+      </a>
+      <div class="header-actions">
+        <a class="lang-switch" href="{{LANG_SWITCH_URL}}" lang="{{OTHER_LANG}}" hreflang="{{OTHER_LANG}}" aria-label="{{LANG_SWITCH_ARIA}}">{{LANG_SWITCH_LABEL}}</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <section class="hero {{HERO_CLASS}}">
+      <div class="hero-copy">
+        {{EYEBROW_BLOCK}}
+        <h1>{{TITLE}}</h1>
+        <p class="subtitle">{{SUBTITLE}}</p>
+      </div>
+      {{CTA_BLOCK}}
+    </section>
+
+    {{NOTICE_BLOCK}}
+
+    <section class="toolbar" aria-label="{{TOOLBAR_ARIA}}">
+      <div class="file-summary" id="file-summary" data-loading="{{SUMMARY_LOADING}}">{{SUMMARY_LOADING}}</div>
+      <div class="toolbar-actions">
+        <label class="search-box">
+          <span class="visually-hidden">{{SEARCH_LABEL}}</span>
+          <input id="search" type="search" placeholder="{{SEARCH_PLACEHOLDER}}" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    <section id="file-list" class="file-list" aria-live="polite" aria-busy="true" aria-label="{{FILE_LIST_ARIA}}"></section>
+    <section id="empty-state" class="empty-state" hidden>
+      <div class="empty-icon" aria-hidden="true">—</div>
+      <h2 id="empty-title">{{EMPTY_TITLE}}</h2>
+      <p id="empty-desc">{{EMPTY_DESC}}</p>
+      <button type="button" class="btn btn-secondary" id="refresh-empty">{{REFRESH_LABEL}}</button>
+    </section>
+
+    <noscript>
+      <div class="error-banner">{{NOSCRIPT}}</div>
+    </noscript>
+
+    <footer class="site-footer">
+      <span>{{FOOTER}}</span>
+    </footer>
+  </main>
+
+  <script src="/assets/i18n.js?lang={{LANG}}"></script>
+  <script src="/assets/home.js?v=3"></script>
+</body>
+</html>

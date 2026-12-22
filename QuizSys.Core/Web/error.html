@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{HTML_LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/theme.css?v={{THEME_VERSION}}">
+  <link rel="stylesheet" href="/assets/site.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand brand-link" href="{{BRAND_HOME_URL}}" aria-label="{{BRAND_HOME_ARIA}}">
+        <span class="brand-mark" aria-hidden="true">{{LOGO_MARK}}</span>
+        <span class="brand-name">{{BRAND_NAME}}</span>
+      </a>
+      <div class="header-actions">
+        <a class="lang-switch" href="{{LANG_SWITCH_URL}}" lang="{{OTHER_LANG}}" hreflang="{{OTHER_LANG}}" aria-label="{{LANG_SWITCH_ARIA}}">{{LANG_SWITCH_LABEL}}</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page narrow">
+    <section class="error-page">
+      <p class="error-code">{{STATUS}}</p>
+      <h1>{{TITLE}}</h1>
+      <p>{{MESSAGE}}</p>
+      <a class="btn btn-primary" href="{{BRAND_HOME_URL}}">{{HOME_LABEL}}</a>
+    </section>
+
+    <footer class="site-footer">
+      <span>{{FOOTER}}</span>
+    </footer>
+  </main>
+</body>
+</html>

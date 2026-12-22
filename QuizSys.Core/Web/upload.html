@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="{{HTML_LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/theme.css?v={{THEME_VERSION}}">
+  <link rel="stylesheet" href="/assets/site.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand brand-link" href="{{BRAND_HOME_URL}}" aria-label="{{BRAND_HOME_ARIA}}">
+        <span class="brand-mark" aria-hidden="true">{{LOGO_MARK}}</span>
+        <span class="brand-name">{{BRAND_NAME}}</span>
+      </a>
+      <div class="header-actions">
+        <a class="back-link" href="{{BRAND_HOME_URL}}">{{BACK_TO_FILES}}</a>
+        <a class="lang-switch" href="{{LANG_SWITCH_URL}}" lang="{{OTHER_LANG}}" hreflang="{{OTHER_LANG}}" aria-label="{{LANG_SWITCH_ARIA}}">{{LANG_SWITCH_LABEL}}</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page narrow">
+    <section class="hero compact">
+      <h1>{{UPLOAD_TITLE}}</h1>
+      <p class="subtitle">{{UPLOAD_SUBTITLE}}</p>
+    </section>
+
+    <form id="upload-form" class="upload-card" novalidate
+          data-max-mb="{{MAX_UPLOAD_MB}}"
+          data-accepted="{{ACCEPTED_EXTENSIONS}}"
+          data-max-files="{{MAX_FILES}}"
+          data-allow-multiple="{{ALLOW_MULTIPLE}}"
+          data-rule-enabled="{{RULE_ENABLED}}"
+          data-rule-template="{{RULE_TEMPLATE}}">
+      <input type="hidden" id="token" name="token" value="{{TOKEN}}">
+
+      {{FIELDS_BLOCK}}
+      {{FIELDS_NOTE_BLOCK}}
+
+      <div class="field">
+        <span class="field-label-text field-label-block">{{FILES_LABEL}}</span>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="{{DROPZONE_ARIA}}">
+          <input id="file-input" type="file" hidden accept="{{ACCEPTED_EXTENSIONS}}" {{MULTIPLE_ATTR}}>
+          <div class="dropzone-icon" aria-hidden="true">↑</div>
+          <p class="dropzone-title">{{DROPZONE_TEXT}}</p>
+          <p class="dropzone-hint">{{DROPZONE_HINT}}</p>
+        </div>
+        {{RULE_HINT_BLOCK}}
+      </div>
+
+      <div id="selected-files" class="selected-files" hidden>
+        <p class="selected-summary" id="selected-summary" hidden></p>
+        <ul id="file-list" class="file-picks" aria-label="{{SELECTED_LIST_ARIA}}"></ul>
+      </div>
+
+      <div id="progress-wrap" class="progress-wrap" hidden>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">{{PROGRESS_PREPARING}}</div>
+      </div>
+
+      <div id="upload-message" class="form-message" role="alert" hidden></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-upload" hidden>{{CANCEL_LABEL}}</button>
+        <button type="submit" class="btn btn-primary" id="upload-button" disabled>{{START_LABEL}}</button>
+      </div>
+    </form>
+
+    <section id="success-panel" class="success-panel" hidden>
+      <div class="success-icon" aria-hidden="true">✓</div>
+      <h2>{{SUCCESS_TITLE}}</h2>
+      <p>{{SUCCESS_SAVED}}</p>
+      <ul id="saved-file-list" class="saved-files"></ul>
+      <p class="muted">{{SUCCESS_NOTE}}</p>
+      <div class="form-actions center">
+        <button type="button" class="btn btn-secondary" id="upload-again">{{AGAIN_LABEL}}</button>
+        <a class="btn btn-ghost" href="{{BACK_HOME_URL}}">{{BACK_TO_FILES}}</a>
+      </div>
+    </section>
+
+    <p class="privacy-note">{{PRIVACY_NOTE}}</p>
+
+    <noscript>
+      <div class="error-banner">{{NOSCRIPT}}</div>
+    </noscript>
+
+    <footer class="site-footer">
+      <span>{{FOOTER}}</span>
+    </footer>
+  </main>
+
+  <script src="/assets/i18n.js?lang={{LANG}}"></script>
+  <script src="/assets/upload.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<UserControl x:Class="quiz_sys.Views.DistributionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900"
+             d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="批改分發" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="考後匯入「學生＋對應助教」名單，依上傳時填寫的學生資料自動分類；只複製檔案，原上傳區不動。"
+                               Style="{StaticResource MutedText}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="重新檢查"
+                        Style="{StaticResource GhostButton}"
+                        VerticalAlignment="Top"
+                        Command="{Binding RefreshPreviewCommand}" />
+            </Grid>
+
+            <Border Background="{StaticResource NoticeBrush}"
+                    BorderBrush="#FDE68A"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="15,12"
+                    Margin="0,0,0,14"
+                    Visibility="{Binding ShowServerRunningWarning, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding ServerRunningMessage}"
+                           Foreground="{StaticResource NoticeTextBrush}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <Border Background="{StaticResource DangerSoftBrush}"
+                    BorderBrush="#FECACA"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="15,12"
+                    Margin="0,0,0,14"
+                    Visibility="{Binding HasRosterError, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding RosterError}"
+                           Foreground="#991B1B"
+                           FontSize="12.5"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel IsEnabled="{Binding IsEditable}">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="1. 匯入名單" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="支援 .xlsx（只讀第一張工作表）或 .csv；每列一位學生，同一份名單需包含學號／姓名等資料與負責助教欄位。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Content="選擇名單檔案…"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding PickRosterCommand}" />
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding RosterInfo}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding RosterPath}"
+                                           Style="{StaticResource MutedText}"
+                                           FontSize="11.5"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="CSV 編碼" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0" />
+                            <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding EncodingOptions}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedCsvEncoding, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      MaxWidth="330"
+                                      HorizontalAlignment="Left" />
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="標題列" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0" />
+                            <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding HeaderRows}"
+                                      DisplayMemberPath="DisplayName"
+                                      SelectedItem="{Binding SelectedHeaderRow, Mode=TwoWay}"
+                                      IsEnabled="{Binding HasRoster}" />
+                        </Grid>
+                        <TextBlock Text="CSV 只在讀取 .csv 時使用；UTF-8 讀取失敗會自動嘗試 Big5。名單上方有標題或說明文字時，請於「標題列」選擇真正的欄位標題那一列。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="130,6,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="2. 欄位對應與比對鍵" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="系統會依常見標題自動建議，請務必確認。「助教」為必選；其他欄位用於顯示、學生資料夾命名與比對。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Text="名單欄位對應" Style="{StaticResource FieldLabel}" />
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="助教 *" FontSize="12.5" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding TaColumn, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="學號" FontSize="12.5" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding StudentIdColumn, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="姓名" FontSize="12.5" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding NameColumn, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="班級" FontSize="12.5" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding ClassNameColumn, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="系級" FontSize="12.5" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding DepartmentColumn, Mode=TwoWay}" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="74" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="座號" FontSize="12.5" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Columns}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SeatNoColumn, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="比對學生用的欄位（可複選）" Style="{StaticResource FieldLabel}" />
+                                <Border BorderBrush="{StaticResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,10"
+                                        Background="{StaticResource SurfaceAltBrush}">
+                                    <ItemsControl ItemsSource="{Binding MatchKeys}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
+                                                    <CheckBox Content="{Binding Label}"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              IsEnabled="{Binding CanSelect}"
+                                                              FontSize="13" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <TextBlock Text="預設優先用學號；沒有學號時才建議姓名＋班級（或系級）。只勾姓名或座號可能與同名學生混淆，系統會在工作列警告。"
+                                           Style="{StaticResource MutedText}"
+                                           Margin="0,8,0,0"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="灰色無法勾選代表該欄位在「考前設定」沒有啟用，或名單尚未對應。"
+                                           Style="{StaticResource MutedText}"
+                                           Margin="0,6,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="3. 輸出資料夾" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="每次執行會在輸出資料夾下建立新的「分發_時間」子資料夾（不覆寫舊結果）；輸出不可與分享或上傳資料夾重疊，避免答案被公開下載。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,12"
+                                   TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputBox}" />
+                            <Button Grid.Column="1"
+                                    Content="瀏覽…"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Margin="8,0,0,0"
+                                    Command="{Binding BrowseOutputCommand}" />
+                        </Grid>
+                        <TextBlock Text="輸出結構：每位助教一個資料夾 → 每位學生一個資料夾 → 該生所有提交檔案；未匹配的提交放在「_未匹配」；另產生「分發報告.csv」（含缺交與未追蹤舊檔清單）。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,8,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="分發預覽" Style="{StaticResource SectionTitle}" />
+                            <Button Content="開始分發"
+                                    Style="{StaticResource PrimaryButton}"
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding ExecuteCommand}" />
+                        </Grid>
+                        <TextBlock Text="{Binding SummaryText}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,10"
+                                   TextWrapping="Wrap" />
+
+                        <Border Background="{StaticResource DangerSoftBrush}"
+                                BorderBrush="#FECACA"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="12,9"
+                                Margin="0,0,0,10"
+                                Visibility="{Binding HasErrors, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding ErrorsText}"
+                                       Foreground="#991B1B"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <Border Background="{StaticResource NoticeBrush}"
+                                BorderBrush="#FDE68A"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="12,9"
+                                Margin="0,0,0,10"
+                                Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding WarningsText}"
+                                       Foreground="{StaticResource NoticeTextBrush}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <DataGrid ItemsSource="{Binding PreviewRows}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  Height="240"
+                                  Margin="0,0,0,6"
+                                  Visibility="{Binding HasPreviewRows, Converter={StaticResource BoolToVisibility}}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="74" />
+                                <DataGridTextColumn Header="助教" Binding="{Binding Ta}" Width="96" />
+                                <DataGridTextColumn Header="學生" Binding="{Binding Student}" Width="1.3*" />
+                                <DataGridTextColumn Header="來源檔名" Binding="{Binding FileName}" Width="1.5*" />
+                                <DataGridTextColumn Header="輸出位置" Binding="{Binding Target}" Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{Binding PreviewNote}"
+                                   Style="{StaticResource MutedText}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{Binding HasPreviewNote, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border CornerRadius="10"
+                    BorderThickness="1"
+                    Padding="15,12"
+                    Margin="0,0,0,14"
+                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="#BBF7D0" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ResultIsError}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                <Setter Property="BorderBrush" Value="#FECACA" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Text="{Binding ResultText}" FontSize="12.5" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#166534" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ResultIsError}" Value="True">
+                                        <Setter Property="Foreground" Value="#991B1B" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="開啟輸出資料夾"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding OpenOutputFolderCommand}" />
+                        <Button Content="開啟分發報告"
+                                Style="{StaticResource GhostButton}"
+                                Margin="8,0,0,0"
+                                Command="{Binding OpenReportCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="注意：分發前請先停止服務，避免分發期間又有新上傳。舊版上傳、沒有學生資料的檔案只會列在報告中為「未追蹤」，不會自動猜測分類。"
+                       Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

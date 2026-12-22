@@ -1,0 +1,12 @@
+{
+  "name": "quizsys-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "pretest": "dotnet build ../tools/QuizSys.DevHost/QuizSys.DevHost.csproj -c Debug --nologo",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

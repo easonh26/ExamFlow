@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="QuizSys.Core/QuizSys.Core.csproj" />
+  <Project Path="QuizSys.Tests/QuizSys.Tests.csproj" />
+  <Project Path="quiz_sys/quiz_sys.csproj" />
+</Solution>
