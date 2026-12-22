@@ -34,6 +34,13 @@ public static class SettingsValidator
         return errors;
     }
 
+    public static IReadOnlyList<string> ValidateExamSetup(AppSettings settings)
+    {
+        var errors = new List<string>();
+        ValidateSetup(settings.ExamSetup ?? new ExamSetup(), errors);
+        return errors;
+    }
+
     /// <summary>
     /// Validates the portable settings that can travel through an export file. Folder paths are
     /// deliberately excluded because import keeps the current machine's folders.
@@ -52,8 +59,7 @@ public static class SettingsValidator
             errors.Add("上傳大小上限必須介於 1 到 2048 MB。");
         }
 
-        var setup = settings.ExamSetup ?? new ExamSetup();
-        ValidateSetup(setup, errors);
+        errors.AddRange(ValidateExamSetup(settings));
         return errors;
     }
 

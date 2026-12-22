@@ -144,6 +144,20 @@ public sealed class SettingsValidatorTests
     }
 
     [Fact]
+    public void ValidateExamSetup_AllowsFreshInstallWithoutFoldersButChecksExamRules()
+    {
+        var settings = AppSettings.CreateDefault();
+        settings.ExamSetup.Upload.AllowMultipleFiles = true;
+        settings.ExamSetup.Upload.MaxFilesPerSubmission = 7;
+
+        Assert.Empty(SettingsValidator.ValidateExamSetup(settings));
+        Assert.NotEmpty(SettingsValidator.Validate(settings));
+
+        settings.ExamSetup.Theme.Preset = "missing";
+        Assert.Contains(SettingsValidator.ValidateExamSetup(settings), error => error.Contains("主題預設"));
+    }
+
+    [Fact]
     public void ValidatePortable_IgnoresFoldersButChecksPortableRules()
     {
         using var temp = new Support.TempDirectory();

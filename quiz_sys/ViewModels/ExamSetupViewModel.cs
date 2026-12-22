@@ -566,7 +566,9 @@ public sealed class ExamSetupViewModel : ObservableObject
         settings.ExamSetup = BuildSetup(out _);
         settings.Normalize();
 
-        var errors = SettingsValidator.Validate(settings);
+        // Saving the exam setup must not depend on system settings such as the shared folder,
+        // which may be configured separately on a fresh installation.
+        var errors = SettingsValidator.ValidateExamSetup(settings);
         if (errors.Count > 0)
         {
             SetStatus(string.Join(Environment.NewLine, errors), isError: true);

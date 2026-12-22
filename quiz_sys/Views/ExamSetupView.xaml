@@ -127,6 +127,27 @@
                            TextWrapping="Wrap" />
             </Border>
 
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="15,12"
+                    Margin="0,0,0,16"
+                    Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12.5">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="False">
+                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+
             <StackPanel IsEnabled="{Binding IsEditable}">
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
@@ -388,27 +409,6 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-
-            <Border Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="15,12"
-                    Margin="0,0,0,14"
-                    Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12.5">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsError}" Value="False">
-                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </Border>
 
             <TextBlock Text="提示：考前設定需按「儲存考前設定」才會寫入；啟動服務後會鎖定，停止服務才能再次修改。考試進行中可從儀表板暫停或恢復上傳，不需停止服務。"
                        Style="{StaticResource MutedText}"
