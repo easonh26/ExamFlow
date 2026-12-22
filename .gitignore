@@ -5,6 +5,7 @@ testdata/
 .vs/
 *.user
 *.suo
+*.pubxml
 *.log
 e2e/node_modules/
 e2e/test-results/
