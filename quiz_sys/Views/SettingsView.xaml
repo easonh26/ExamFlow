@@ -146,6 +146,43 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="匯出與匯入設定" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="匯出目前已儲存的系統與考前設定成 JSON 檔；檔案不包含分享資料夾與上傳資料夾路徑。匯入時會保留目前電腦的這兩個資料夾路徑，其餘設定會被檔案內容覆蓋。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,14"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Text="目前設定檔位置" Style="{StaticResource FieldLabel}" />
+                        <Border Background="{StaticResource SurfaceAltBrush}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="11,8"
+                                Margin="0,0,0,14">
+                            <TextBlock Text="{Binding SettingsFilePath}"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource TextBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="匯出設定…"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding ExportSettingsCommand}" />
+                            <Button Content="匯入設定…"
+                                    Style="{StaticResource GhostButton}"
+                                    Margin="8,0,0,0"
+                                    Command="{Binding ImportSettingsCommand}" />
+                        </StackPanel>
+                        <TextBlock Text="匯入前會先驗證檔案並顯示確認訊息；取消或檔案不合法時不會修改目前設定。服務運作中不可匯出或匯入。"
+                                   Style="{StaticResource MutedText}"
+                                   Margin="0,10,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <Border Background="{StaticResource SurfaceBrush}"

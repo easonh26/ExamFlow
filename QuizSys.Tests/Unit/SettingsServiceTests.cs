@@ -232,6 +232,16 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
+    public void SettingsStore_ExposesSettingsPath()
+    {
+        using var temp = new Support.TempDirectory();
+        var path = System.IO.Path.Combine(temp.Path, "ExamFlow", "settings.json");
+        var store = new SettingsStore(new SettingsService(path));
+
+        Assert.Equal(path, store.SettingsPath);
+    }
+
+    [Fact]
     public void CreateDefault_UsesExamFlowDocumentsFolderForNewInstalls()
     {
         var settings = AppSettings.CreateDefault();

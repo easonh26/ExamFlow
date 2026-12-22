@@ -18,8 +18,7 @@ function Check {
 }
 
 $exe = (Resolve-Path $ExePath).Path
-# Settings stay in the legacy QuizSys folder after the ExamFlow rename.
-$appData = Join-Path $env:LOCALAPPDATA "QuizSys"
+$appData = Join-Path $env:LOCALAPPDATA "ExamFlow"
 $settingsPath = Join-Path $appData "settings.json"
 $backupPath = Join-Path ([System.IO.Path]::GetTempPath()) ("ExamFlow-settings-backup-" + [Guid]::NewGuid().ToString("N") + ".json")
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("ExamFlow-WPF-Smoke-" + [Guid]::NewGuid().ToString("N"))

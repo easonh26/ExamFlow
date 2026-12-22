@@ -30,6 +30,18 @@ public static class SettingsValidator
             errors.Add("上傳資料夾不可與分享資料夾重疊。");
         }
 
+        errors.AddRange(ValidatePortable(settings, allowEphemeralPort));
+        return errors;
+    }
+
+    /// <summary>
+    /// Validates the portable settings that can travel through an export file. Folder paths are
+    /// deliberately excluded because import keeps the current machine's folders.
+    /// </summary>
+    public static IReadOnlyList<string> ValidatePortable(AppSettings settings, bool allowEphemeralPort = false)
+    {
+        var errors = new List<string>();
+
         if (!(allowEphemeralPort && settings.Port == 0) && settings.Port is < 1024 or > 65535)
         {
             errors.Add("連接埠必須介於 1024 到 65535。");

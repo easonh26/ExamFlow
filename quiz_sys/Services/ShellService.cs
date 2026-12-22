@@ -47,6 +47,30 @@ public sealed class FilePickerService
 
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
+
+    public string? PickSaveFile(
+        string title,
+        string filter,
+        string defaultFileName,
+        string? initialDirectory = null)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            FileName = defaultFileName,
+            DefaultExt = ".json",
+            AddExtension = true,
+            OverwritePrompt = true
+        };
+
+        if (!string.IsNullOrWhiteSpace(initialDirectory) && Directory.Exists(initialDirectory))
+        {
+            dialog.InitialDirectory = initialDirectory;
+        }
+
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
 }
 
 public sealed class ShellService

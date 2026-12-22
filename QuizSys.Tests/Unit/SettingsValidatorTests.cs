@@ -144,6 +144,29 @@ public sealed class SettingsValidatorTests
     }
 
     [Fact]
+    public void ValidatePortable_IgnoresFoldersButChecksPortableRules()
+    {
+        using var temp = new Support.TempDirectory();
+        var settings = new AppSettings
+        {
+            SharedFolder = System.IO.Path.Combine(temp.Path, "missing-shared"),
+            UploadFolder = string.Empty,
+            Port = 8090,
+            MaxUploadMB = 100
+        };
+
+        Assert.Empty(SettingsValidator.ValidatePortable(settings));
+        Assert.NotEmpty(SettingsValidator.Validate(settings));
+
+        settings.Port = 80;
+        Assert.Contains(SettingsValidator.ValidatePortable(settings), error => error.Contains("連接埠"));
+
+        settings.Port = 8090;
+        settings.ExamSetup.Theme.Preset = "missing";
+        Assert.Contains(SettingsValidator.ValidatePortable(settings), error => error.Contains("主題預設"));
+    }
+
+    [Fact]
     public void Validate_AllowEphemeralPort_ForTests()
     {
         using var temp = new Support.TempDirectory();

@@ -177,6 +177,8 @@ public sealed class SettingsStore : ISettingsProvider
 
     public AppSettings Current => _current;
 
+    public string SettingsPath => _service.SettingsPath;
+
     public event EventHandler<AppSettings>? Changed;
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)

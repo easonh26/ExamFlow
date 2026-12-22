@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows;
 
 namespace quiz_sys.ViewModels;
 
@@ -12,8 +13,10 @@ public sealed class SettingsViewModel : ObservableObject
 {
     private readonly SettingsStore _store;
     private readonly FolderPickerService _folderPicker;
+    private readonly FilePickerService _filePicker;
     private readonly ShellService _shell;
     private readonly FirewallService _firewall;
+    private readonly SettingsTransferService _transferService;
     private readonly Func<bool> _isServerRunning;
     private readonly Action<Exception> _onError;
 
@@ -30,15 +33,19 @@ public sealed class SettingsViewModel : ObservableObject
     public SettingsViewModel(
         SettingsStore store,
         FolderPickerService folderPicker,
+        FilePickerService filePicker,
         ShellService shell,
         FirewallService firewall,
+        SettingsTransferService transferService,
         Func<bool> isServerRunning,
         Action<Exception> onError)
     {
         _store = store;
         _folderPicker = folderPicker;
+        _filePicker = filePicker;
         _shell = shell;
         _firewall = firewall;
+        _transferService = transferService;
         _isServerRunning = isServerRunning;
         _onError = onError;
 
@@ -49,6 +56,8 @@ public sealed class SettingsViewModel : ObservableObject
         OpenSharedFolderCommand = new RelayCommand(() => OpenFolder(SharedFolder));
         OpenUploadFolderCommand = new RelayCommand(() => OpenFolder(UploadFolder));
         OpenFirewallCommand = new AsyncRelayCommand(OpenFirewallAsync, onError: _onError);
+        ExportSettingsCommand = new AsyncRelayCommand(ExportSettingsAsync, onError: _onError);
+        ImportSettingsCommand = new AsyncRelayCommand(ImportSettingsAsync, onError: _onError);
 
         Reload();
     }
@@ -105,6 +114,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public bool HasLockMessage => !IsEditable;
 
+    public string SettingsFilePath => _store.SettingsPath;
+
     public string LockMessage =>
         "服務運作中，所有設定已鎖定。請先回到儀表板停止服務，再修改系統或考前設定。";
 
@@ -135,6 +146,8 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand OpenSharedFolderCommand { get; }
     public RelayCommand OpenUploadFolderCommand { get; }
     public AsyncRelayCommand OpenFirewallCommand { get; }
+    public AsyncRelayCommand ExportSettingsCommand { get; }
+    public AsyncRelayCommand ImportSettingsCommand { get; }
 
     public void Reload()
     {
@@ -147,6 +160,7 @@ public sealed class SettingsViewModel : ObservableObject
         PreventSleep = settings.PreventSleep;
         StatusMessage = string.Empty;
         IsError = false;
+        OnPropertyChanged(nameof(SettingsFilePath));
         UpdateServerState();
     }
 
@@ -214,6 +228,102 @@ public sealed class SettingsViewModel : ObservableObject
         {
             SetStatus("儲存設定失敗：" + ex.Message, isError: true);
         }
+    }
+
+    private async Task ExportSettingsAsync()
+    {
+        if (!EnsureEditable())
+        {
+            return;
+        }
+
+        var path = _filePicker.PickSaveFile(
+            "匯出 ExamFlow 設定",
+            "ExamFlow 設定檔 (*.json)|*.json",
+            $"ExamFlow-settings-{DateTime.Now:yyyyMMdd-HHmmss}.json",
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        try
+        {
+            await _transferService.ExportToFileAsync(path, _store.Current);
+            SetStatus($"設定已匯出（不含分享與上傳資料夾路徑）：{path}", isError: false);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("匯出設定失敗：" + ex.Message, isError: true);
+        }
+    }
+
+    private async Task ImportSettingsAsync()
+    {
+        if (!EnsureEditable())
+        {
+            return;
+        }
+
+        var path = _filePicker.PickFile(
+            "匯入 ExamFlow 設定",
+            "ExamFlow 設定檔 (*.json)|*.json|所有檔案 (*.*)|*.*",
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        SettingsImportResult result;
+        try
+        {
+            result = await _transferService.ImportFromFileAsync(path, _store.Current);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("匯入設定失敗：" + ex.Message, isError: true);
+            return;
+        }
+
+        if (!result.Success || result.Settings is null)
+        {
+            SetStatus("無法匯入設定：" + Environment.NewLine + result.ErrorText, isError: true);
+            return;
+        }
+
+        var imported = result.Settings;
+        var confirmation = MessageBox.Show(
+            "要匯入這份設定檔嗎？"
+            + Environment.NewLine + Environment.NewLine
+            + $"• 連接埠：{imported.Port}，上傳大小上限：{imported.MaxUploadMB} MB"
+            + Environment.NewLine
+            + "• 自動啟動、防止睡眠與完整考前設定（品牌、文案、主題、欄位、規則）將被覆蓋"
+            + Environment.NewLine
+            + "• 分享資料夾與上傳資料夾路徑會保留目前電腦的設定，不會被覆蓋"
+            + Environment.NewLine + Environment.NewLine
+            + "現有的系統與考前設定會被這份檔案取代，確定要匯入嗎？",
+            "ExamFlow",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (confirmation != MessageBoxResult.Yes)
+        {
+            SetStatus("已取消匯入，目前設定未變更。", isError: false);
+            return;
+        }
+
+        try
+        {
+            await _store.SaveAsync(imported);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("儲存匯入設定失敗：" + ex.Message, isError: true);
+            return;
+        }
+
+        Reload();
+        SetStatus("設定已匯入並儲存，將於下次啟動服務時套用。", isError: false);
+        Saved?.Invoke(this, EventArgs.Empty);
     }
 
     private void BrowseSharedFolder()

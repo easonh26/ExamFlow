@@ -74,6 +74,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         FirewallService firewall,
         DistributionService distributionService,
         RosterImportService rosterImportService,
+        SettingsTransferService settingsTransferService,
         string logDirectory)
     {
         _settings = settings;
@@ -100,8 +101,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         Settings = new SettingsViewModel(
             settings,
             folderPicker,
+            filePicker,
             shell,
             firewall,
+            settingsTransferService,
             () => IsRunning,
             HandleError);
         Distribution = new DistributionViewModel(

@@ -6,6 +6,7 @@ namespace quiz_sys;
 using quiz_sys.Services;
 using quiz_sys.ViewModels;
 
+using QuizSys.Core.Infrastructure;
 using QuizSys.Core.Services;
 
 public partial class App : Application
@@ -18,16 +19,18 @@ public partial class App : Application
 
         try
         {
-            // Keep the legacy QuizSys folder so existing settings and logs carry over after the
-            // application was renamed to ExamFlow.
-            var appData = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "QuizSys");
-            var logDirectory = Path.Combine(appData, "logs");
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(localAppData))
+            {
+                localAppData = AppContext.BaseDirectory;
+            }
+
+            var appData = AppDataPaths.GetAppDataDirectory(localAppData);
+            var logDirectory = AppDataPaths.GetLogDirectory(localAppData);
             Directory.CreateDirectory(appData);
             Directory.CreateDirectory(logDirectory);
 
-            var settingsService = new SettingsService(Path.Combine(appData, "settings.json"));
+            var settingsService = new SettingsService(AppDataPaths.GetSettingsPath(localAppData));
             var settingsStore = new SettingsStore(settingsService);
             await settingsStore.LoadAsync();
 
@@ -51,6 +54,7 @@ public partial class App : Application
                 new FirewallService(),
                 new DistributionService(),
                 new RosterImportService(),
+                new SettingsTransferService(),
                 logDirectory);
 
             mainViewModel.Initialize();
